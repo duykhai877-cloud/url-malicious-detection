@@ -1,0 +1,137 @@
+:root {
+  --bg: #04090b; --panel: rgba(7, 18, 21, .88); --line: #15393d; --ink: #d3f5ea; --dim: #7fa8a3;
+  --green: #2bff9a; --cyan: #25e0ff;
+  --benign: #2bff9a; --phishing: #ff9d2e; --malware: #ff4058; --defacement: #b57bff;
+  --tone: var(--cyan);
+  font: 15px/1.55 "Cascadia Code", "Cascadia Mono", Consolas, "DejaVu Sans Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+[data-class=benign] { --tone: var(--benign) } [data-class=phishing] { --tone: var(--phishing) }
+[data-class=malware] { --tone: var(--malware) } [data-class=defacement] { --tone: var(--defacement) }
+
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--ink); min-height: 100vh; overflow-x: hidden }
+#rain { position: fixed; inset: 0; width: 100%; height: 100%; opacity: .2; z-index: -2 }
+.scanlines { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: .28;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .55) 2px 3px) }
+
+main { max-width: 1120px; margin: auto; padding: 28px 20px 48px }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px;
+  flex-wrap: wrap; margin-bottom: 20px }
+h1 { font-size: clamp(1.25rem, 4.5vw, 1.9rem); letter-spacing: .02em; color: var(--green);
+  text-shadow: 0 0 18px rgba(43, 255, 154, .45) }
+h1 span { color: var(--cyan) }
+h2 { font-size: .95rem; font-weight: 600; color: var(--cyan); margin-bottom: 12px }
+.status { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: .85rem }
+#led { width: 8px; height: 8px; border-radius: 50%; background: var(--phishing) }
+#led.on { background: var(--green); box-shadow: 0 0 10px var(--green) }
+#led.off { background: var(--malware) }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 18px; min-width: 0 }
+.term { border-color: #1d5f5a; box-shadow: 0 0 32px rgba(37, 224, 255, .07) }
+form { display: flex; align-items: center; gap: 12px }
+.prompt { color: var(--green); white-space: nowrap }
+input { flex: 1; min-width: 0; background: none; border: 0; border-bottom: 1px solid var(--line);
+  color: var(--ink); font: inherit; font-size: 1.05rem; padding: 10px 2px; caret-color: var(--green);
+  outline: none }
+input:focus { border-color: var(--green) }
+input::placeholder { color: #587a77 }
+button { font: inherit; cursor: pointer; color: var(--ink); background: none;
+  border: 1px solid var(--line); border-radius: 4px }
+button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px }
+#go { background: var(--green); border-color: var(--green); color: #02130b; font-weight: 700;
+  padding: 10px 22px; transition: box-shadow .2s }
+#go:hover { box-shadow: 0 0 22px rgba(43, 255, 154, .5) }
+#go:disabled { opacity: .5; cursor: wait; box-shadow: none }
+.samples { display: flex; gap: 8px 12px; margin-top: 16px; color: var(--dim); font-size: .85rem;
+  align-items: baseline }
+.samples > span { white-space: nowrap }
+#samples { display: flex; flex-wrap: wrap; gap: 8px }
+#samples button { padding: 5px 11px; transition: border-color .2s, color .2s }
+#samples button:hover { border-color: var(--cyan); color: var(--cyan) }
+.note { color: var(--dim); font-size: .82rem; margin: 10px 2px 20px }
+
+.grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) }
+
+/* radar */
+.radar { position: relative; width: min(210px, 60vw); aspect-ratio: 1; margin: 4px auto 18px;
+  border-radius: 50%; border: 1px solid #1d5f5a; overflow: hidden; background:
+  linear-gradient(#15393d, #15393d) 50% 0/1px 100% no-repeat,
+  linear-gradient(#15393d, #15393d) 0 50%/100% 1px no-repeat,
+  radial-gradient(circle, transparent 32%, #15393d 32.6%, transparent 33.4%, transparent 49%,
+    #15393d 49.6%, transparent 50.4%) }
+.radar::before { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: .25;
+  background: conic-gradient(from 0deg, transparent 0 270deg, rgba(43, 255, 154, .65) 360deg) }
+.radar b { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan); opacity: 0 }
+.radar b:nth-child(1) { left: 64%; top: 22% } .radar b:nth-child(2) { left: 72%; top: 62% }
+.radar b:nth-child(3) { left: 30%; top: 70% } .radar b:nth-child(4) { left: 22%; top: 34% }
+.radar.on::before { opacity: 1; animation: spin 1.5s linear infinite }
+.radar.on b { animation: blip 1.5s infinite }
+.radar b:nth-child(1) { animation-delay: .15s !important }
+.radar b:nth-child(2) { animation-delay: .5s !important }
+.radar b:nth-child(3) { animation-delay: .9s !important }
+.radar b:nth-child(4) { animation-delay: 1.25s !important }
+@keyframes spin { to { transform: rotate(1turn) } }
+@keyframes blip { 0% { opacity: 1; transform: scale(1.3) } 70%, 100% { opacity: 0; transform: none } }
+
+#log { font: inherit; font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere;
+  color: var(--dim); min-height: 13.5em }
+#log .ok { color: var(--green) } #log .hd { color: var(--ink) } #log .er { color: var(--malware) }
+#log.busy::after { content: "█"; color: var(--green); animation: blink 1s steps(2) infinite }
+@keyframes blink { 50% { opacity: 0 } }
+
+/* verdict */
+.result { border-color: color-mix(in srgb, var(--tone) 45%, var(--line)); transition: border-color .5s }
+.verdict { padding: 20px; margin-bottom: 22px; border-radius: 4px;
+  background: color-mix(in srgb, var(--tone) 11%, transparent); transition: background .5s }
+.kicker { color: var(--dim); font-size: .85rem }
+.name { font-size: clamp(1.7rem, 6vw, 2.6rem); font-weight: 700; line-height: 1.2; color: var(--tone);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--tone) 50%, transparent); transition: color .5s }
+.result.pop .name { animation: pop .5s ease-out }
+@keyframes pop { from { opacity: 0; transform: translateY(8px); letter-spacing: .15em } }
+.desc { margin-top: 6px }
+.target { margin-top: 10px; color: var(--dim); font-size: .82rem; overflow-wrap: anywhere;
+  max-height: 6em; overflow-y: auto }
+.bar { display: grid; grid-template-columns: 6.6em 1fr 4em; align-items: center; gap: 12px;
+  margin: 11px 0; font-size: .9rem }
+.bar div { height: 10px; background: #0d2427; border-radius: 3px; overflow: hidden }
+.bar i { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: left;
+  background: var(--tone); box-shadow: 0 0 12px var(--tone);
+  transition: transform .9s cubic-bezier(.2, .8, .2, 1) }
+.bar output { text-align: right; font-variant-numeric: tabular-nums }
+
+/* reasons, history */
+.hint { color: var(--dim); font-size: .85rem; margin-bottom: 10px }
+ol, ul { list-style: none; padding: 0 }
+#reasons li { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; padding: 9px 0;
+  border-top: 1px solid var(--line); animation: rise .35s both }
+#reasons li span { overflow-wrap: anywhere; white-space: pre-wrap }
+#reasons li em { font-style: normal; font-size: .82rem; white-space: nowrap; color: var(--dim) }
+#reasons li.up em { color: var(--tone) }
+#reasons li div { grid-column: 1/-1; height: 3px; border-radius: 2px; background: #4c6f6c }
+#reasons li.up div { background: var(--tone) }
+@keyframes rise { from { opacity: 0; transform: translateY(6px) } }
+.hist h2 { display: flex; justify-content: space-between; align-items: center }
+#clear { font-size: .78rem; font-weight: 400; padding: 2px 10px; color: var(--dim) }
+#history { max-height: 420px; overflow-y: auto }
+#history button { display: grid; grid-template-columns: 1fr auto; gap: 12px; width: 100%;
+  text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 9px 4px;
+  font-size: .85rem }
+#history button:hover { background: rgba(37, 224, 255, .06) }
+#history span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#history strong { color: var(--tone); font-weight: 600 }
+
+@media (max-width: 760px) {
+  main { padding: 20px 14px 36px }
+  .grid { grid-template-columns: minmax(0, 1fr) }
+  form { flex-wrap: wrap } .prompt { width: 100% } input { flex-basis: 60% }
+  .samples { flex-direction: column }
+  #log { min-height: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+  #rain { display: none }
+}

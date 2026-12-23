@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URL Threat Scanner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+
+<main>
+  <header>
+    <h1>URL<span>::</span>THREAT<span>_</span>SCANNER</h1>
+    <p class="status"><i id="led"></i><span id="status">đang kết nối…</span></p>
+  </header>
+
+  <section class="panel term">
+    <form id="form" autocomplete="off">
+      <label for="url" class="prompt">scan@local:~$</label>
+      <input id="url" type="text" maxlength="2048" spellcheck="false" autocapitalize="off"
+             placeholder="dán URL cần kiểm tra" aria-label="URL cần quét" autofocus>
+      <button id="go" type="submit">Quét</button>
+    </form>
+    <div class="samples"><span>Thử nhanh:</span><div id="samples"></div></div>
+  </section>
+
+  <p class="note">Chỉ phân tích chuỗi ký tự của URL. Công cụ không mở và không truy cập trang.</p>
+
+  <div class="grid">
+    <section class="panel scan">
+      <h2>Tiến trình</h2>
+      <div class="radar" id="radar" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+      <pre id="log" role="log" aria-live="polite"></pre>
+    </section>
+
+    <section class="panel result" id="result" data-class="idle" aria-live="polite">
+      <div class="verdict">
+        <p class="kicker">Kết luận</p>
+        <p class="name" id="v-name">Chờ quét</p>
+        <p class="desc" id="v-desc">Nhập một URL rồi bấm Quét, hoặc chọn một mẫu ở trên.</p>
+        <p class="target" id="v-url"></p>
+      </div>
+      <h2>Xác suất 4 lớp</h2>
+      <div id="bars"></div>
+    </section>
+
+    <section class="panel why">
+      <h2>Vì sao?</h2>
+      <p class="hint" id="why-hint">Các đặc trưng ảnh hưởng nhất (SHAP) sẽ hiện ở đây.</p>
+      <ol id="reasons"></ol>
+    </section>
+
+    <section class="panel hist">
+      <h2>Đã quét trong phiên <button id="clear" type="button" hidden>Xóa</button></h2>
+      <p class="hint" id="hist-empty">Chưa có URL nào.</p>
+      <ul id="history"></ul>
+    </section>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

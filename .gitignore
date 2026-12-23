@@ -1,0 +1,22 @@
+# Báo cáo: không đưa lên repo
+/reports/
+*.docx
+
+# Môi trường, file tạm
+.venv/
+__pycache__/
+*.pyc
+*.log
+.env*
+.claude/
+
+# Bản trùng của data/raw/malicious_phish.csv
+/archive/
+/archive.zip
+
+# Dữ liệu train: không đưa lên repo
+/data/
+
+# File tạm khi train; rf.joblib vượt giới hạn 100 MB/file của GitHub
+ckpt/
+rf.joblib
